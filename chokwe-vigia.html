@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Vigia Chókwè</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --bg:#E9E3D0;
+  --bg-deep:#DED5B8;
+  --ink:#262017;
+  --ink-soft:#5B5343;
+  --panel:#2A271F;
+  --panel-2:#33301F;
+  --river:#8C5A2B;
+  --river-soft:#C79A5F;
+  --leaf:#3F6B39;
+  --leaf-soft:#9EBB8E;
+  --ember:#C1440E;
+  --amber:#E8A33D;
+  --sky:#4C7A8C;
+  --line:#c9bf9e;
+  --white:#F7F4E9;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Work Sans',-apple-system,sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+}
+#app{
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ---------- HEADER ---------- */
+header{
+  padding:22px 20px 16px;
+  background:
+    linear-gradient(180deg, var(--bg-deep), var(--bg));
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:26px;
+  font-weight:700;
+  margin:4px 0 2px;
+  letter-spacing:-0.01em;
+}
+.subtitle{
+  font-size:13.5px;
+  color:var(--ink-soft);
+  line-height:1.4;
+}
+
+/* ---------- TAB CONTENT ---------- */
+main{
+  flex:1;
+  padding:20px 20px 100px;
+}
+.screen{display:none;}
+.screen.active{display:block; animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- PLACEHOLDER SCREENS ---------- */
+.stub{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:28px 20px;
+  background:var(--white);
+  text-align:left;
+}
+.stub .tag{
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:20px;
+  margin-bottom:14px;
+}
+.stub.leaf .tag{background:#E4EBDF; color:var(--leaf);}
+.stub.river .tag{background:#F0E4D3; color:var(--river);}
+.stub h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:20px;
+  margin:0 0 10px;
+}
+.stub p{
+  font-size:14.5px;
+  line-height:1.6;
+  color:var(--ink-soft);
+  margin:0 0 10px;
+}
+.stub ul{margin:10px 0 0; padding-left:18px;}
+.stub li{font-size:14px; line-height:1.7; color:var(--ink-soft);}
+
+/* ---------- HEAT TAB ---------- */
+.status-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.loc{font-size:13px; color:var(--ink-soft);}
+.loc b{color:var(--ink); font-weight:600;}
+.refresh-btn{
+  border:1px solid var(--ink);
+  background:transparent;
+  border-radius:20px;
+  padding:6px 12px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  cursor:pointer;
+  color:var(--ink);
+}
+.refresh-btn:active{background:var(--ink); color:var(--white);}
+
+.instrument{
+  background:var(--panel);
+  border-radius:20px;
+  padding:22px 20px 20px;
+  color:var(--white);
+  position:relative;
+  overflow:hidden;
+}
+.instrument-top{display:flex; gap:18px; align-items:center;}
+.gauge-col{
+  width:34px;
+  height:150px;
+  border-radius:17px;
+  background:var(--panel-2);
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+  border:1px solid #45412f;
+}
+.gauge-fill{
+  position:absolute;
+  bottom:0; left:0; right:0;
+  border-radius:0 0 16px 16px;
+  transition:height .8s ease, background .8s ease;
+}
+.gauge-marks{
+  position:absolute; right:-2px; top:0; bottom:0; width:100%;
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:6px 0;
+}
+.gauge-marks span{
+  display:block; width:8px; height:1px; background:#5b5745; margin-left:auto;
+}
+.reading{flex:1;}
+.reading .big{
+  font-family:'JetBrains Mono',monospace;
+  font-size:52px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:-0.02em;
+}
+.reading .big span{font-size:24px; font-weight:500; opacity:.7;}
+.reading .feel{font-size:12.5px; color:#c9c4ac; margin-top:6px;}
+.chip{
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 12px;
+  border-radius:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  font-weight:700;
+}
+.chip.normal{background:rgba(76,122,140,.25); color:#8fc4da;}
+.chip.alerta{background:rgba(232,163,61,.22); color:var(--amber);}
+.chip.extremo{background:rgba(193,68,14,.28); color:#ff8452;}
+
+.updated{font-size:11px; color:#938f78; margin-top:14px; font-family:'JetBrains Mono',monospace;}
+
+/* hourly strip */
+.section-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin:26px 0 10px;
+}
+.hourly{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding-bottom:6px;
+  scrollbar-width:thin;
+}
+.hour-card{
+  flex:0 0 auto;
+  width:46px;
+  text-align:center;
+  padding:10px 0 8px;
+  border-radius:12px;
+  background:var(--white);
+  border:1px solid var(--line);
+}
+.hour-card.now{
+  background:var(--panel);
+  border-color:var(--panel);
+}
+.hour-card.now .h-time,.hour-card.now .h-temp{color:var(--white);}
+.h-time{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-soft);}
+.h-temp{font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; margin-top:6px;}
+.h-dot{width:6px; height:6px; border-radius:50%; margin:6px auto 0;}
+
+/* log */
+.log{border-top:1px solid var(--line); margin-top:8px;}
+.log-item{
+  display:flex; gap:10px; align-items:flex-start;
+  padding:12px 0; border-bottom:1px solid var(--line);
+  font-size:13.5px;
+}
+.log-icon{font-family:'JetBrains Mono',monospace; font-size:14px; width:18px; flex-shrink:0; text-align:center;}
+.log-icon.up{color:var(--ember);}
+.log-icon.down{color:var(--sky);}
+.log-icon.flat{color:var(--ink-soft);}
+.log-text b{font-weight:600;}
+.log-time{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft); display:block; margin-top:2px;}
+
+.info-toggle{
+  font-size:12px; color:var(--ink-soft); text-decoration:underline;
+  background:none; border:none; padding:0; margin-top:18px; cursor:pointer; font-family:inherit;
+}
+.info-box{
+  display:none;
+  margin-top:10px; padding:14px; background:var(--white);
+  border:1px solid var(--line); border-radius:12px; font-size:12.5px; line-height:1.6; color:var(--ink-soft);
+}
+.info-box.open{display:block;}
+.info-box a{color:var(--river);}
+
+.attribution{font-size:11px; color:var(--ink-soft); margin-top:22px; text-align:center;}
+.attribution a{color:var(--ink-soft);}
+
+.error-box{
+  background:#F0E4D3; border:1px solid var(--river-soft); border-radius:12px;
+  padding:14px; font-size:13px; color:var(--river); margin-bottom:16px;
+}
+
+/* ---------- BOTTOM NAV ---------- */
+nav{
+  position:fixed;
+  bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:480px;
+  background:var(--panel);
+  display:flex;
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid #45412f;
+}
+.tab-btn{
+  flex:1;
+  background:none; border:none;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:8px 4px;
+  color:#8b8874;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.03em;
+  cursor:pointer;
+  border-radius:12px;
+}
+.tab-btn.active{color:var(--white); background:var(--panel-2);}
+.tab-btn svg{width:20px; height:20px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="eyebrow">Distrito de Chókwè · Gaza · Moçambique</div>
+    <h1>Vigia Chókwè</h1>
+    <div class="subtitle">Diagnóstico de plantas, cheias do Limpopo e calor extremo — num só lugar.</div>
+  </header>
+
+  <main>
+
+    <!-- TAB 1: PLANTAS -->
+    <section id="tab-plantas" class="screen">
+      <div class="stub leaf">
+        <span class="tag">Em construção</span>
+        <h2>Diagnóstico de plantas</h2>
+        <p>Aqui vai entrar o diagnóstico por foto: o produtor tira uma fotografia da folha ou da praga e o app sugere o que pode estar a afetar a plantação.</p>
+        <p>Ainda não construímos esta parte — vamos fazer com calma, passo a passo. Antes de ligar isto a um modelo de identificação, preciso de decidir contigo:</p>
+        <ul>
+          <li>Quais culturas priorizar primeiro (milho, arroz, hortícolas do regadio de Chókwè?)</li>
+          <li>Se o diagnóstico funciona offline ou precisa de internet</li>
+          <li>Que fonte de conhecimento agrícola usar como base (ex: recomendações do IIAM/MASA)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHEIAS -->
+    <section id="tab-cheias" class="screen">
+      <div class="stub river">
+        <span class="tag">Em construção</span>
+        <h2>Alerta de cheias</h2>
+        <p>Esta aba vai mostrar o nível do rio Limpopo e avisos de cheia para Chókwè — zona historicamente afetada (2000, 2013, 2021).</p>
+        <p>Para fazer isto com responsabilidade, o próximo passo é pesquisarmos juntos as fontes oficiais de monitorização hidrológica de Moçambique (DNGRH / ARA-Sul) e ver quais delas têm dados abertos que o app possa consultar, tal como fizemos agora com o Open-Meteo para o calor.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALOR EXTREMO -->
+    <section id="tab-calor" class="screen active">
+
+      <div id="calor-error"></div>
+
+      <div class="status-row">
+        <div class="loc">Estação virtual: <b>Chókwè</b> (-24.53, 32.98)</div>
+        <button class="refresh-btn" id="btn-refresh">↻ atualizar</button>
+      </div>
+
+      <div class="instrument" id="instrument">
+        <div class="instrument-top">
+          <div class="gauge-col">
+            <div class="gauge-fill" id="gauge-fill"></div>
+            <div class="gauge-marks">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="reading">
+            <div class="big" id="temp-now">--<span>°C</span></div>
+            <div class="feel" id="temp-feel">A carregar sensação térmica…</div>
+            <div class="chip normal" id="temp-chip">A CARREGAR</div>
+          </div>
+        </div>
+        <div class="updated" id="temp-updated">a sincronizar com o Open-Meteo…</div>
+      </div>
+
+      <div class="section-label">Hoje, hora a hora</div>
+      <div class="hourly" id="hourly-strip"></div>
+
+      <div class="section-label">Registo de variações</div>
+      <div class="log" id="log-list"></div>
+
+      <button class="info-toggle" id="info-toggle">Como os limiares (normal / alerta / extremo) foram definidos?</button>
+      <div class="info-box" id="info-box">
+        Os limiares usados aqui — Normal &lt; 34°C, Alerta 34–39,9°C, Extremo ≥ 40°C — são <b>indicativos</b>, baseados no clima do sul de Moçambique (a região já registou máximas oficiais acima de 44°C). O INAM não publica um limiar numérico único para "calor extremo" a nível nacional. Para avisos oficiais, consulta sempre o <a href="https://inam.gov.mz/alertas/" target="_blank">INAM — Alertas</a>. Podemos ajustar estes números quando quiseres.
+      </div>
+
+      <div class="attribution">Dados meteorológicos: <a href="https://open-meteo.com" target="_blank">Open-Meteo.com</a> (CC BY 4.0) · Atualiza automaticamente a cada 10 min</div>
+
+    </section>
+
+  </main>
+
+  <nav>
+    <button class="tab-btn" data-tab="plantas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V12M12 12C12 7 8 3 3 3c0 6 4 9 9 9zM12 12c0-4 3-7 8-7 0 5-3 8-8 8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PLANTAS
+    </button>
+    <button class="tab-btn" data-tab="cheias">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 16c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0M2 11c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CHEIAS
+    </button>
+    <button class="tab-btn active" data-tab="calor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+      CALOR
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ---------------- TAB NAVIGATION ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('info-toggle').addEventListener('click', ()=>{
+  document.getElementById('info-box').classList.toggle('open');
+});
+
+/* ---------------- HEAT TAB LOGIC ---------------- */
+const LAT = -24.5323, LON = 32.9832;
+const TZ = 'Africa/Maputo';
+const THRESH_ALERTA = 34, THRESH_EXTREMO = 40;
+const GAUGE_MIN = 15, GAUGE_MAX = 48;
+
+let lastTemp = null;
+let lastTime = null;
+let pollTimer = null;
+
+function statusFor(t){
+  if(t >= THRESH_EXTREMO) return {label:'EXTREMO', cls:'extremo'};
+  if(t >= THRESH_ALERTA) return {label:'ALERTA', cls:'alerta'};
+  return {label:'NORMAL', cls:'normal'};
+}
+function colorFor(cls){
+  if(cls==='extremo') return 'linear-gradient(180deg, #ff8452, #C1440E)';
+  if(cls==='alerta') return 'linear-gradient(180deg, #ffcf85, #E8A33D)';
+  return 'linear-gradient(180deg, #9adbee, #4C7A8C)';
+}
+function fmtTime(d){
+  return d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit', timeZone:TZ});
+}
+
+function addLog(msg, type){
+  const list = document.getElementById('log-list');
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  const icon = type==='up' ? '▲' : type==='down' ? '▼' : type==='init' ? '●' : '■';
+  const iconCls = type==='up' ? 'up' : type==='down' ? 'down' : 'flat';
+  item.innerHTML = `<span class="log-icon ${iconCls}">${icon}</span><span class="log-text">${msg}<span class="log-time">${fmtTime(new Date())}</span></span>`;
+  list.prepend(item);
+  while(list.children.length > 20) list.removeChild(list.lastChild);
+}
+
+function renderCurrent(temp, feelsLike, timeLabel){
+  const st = statusFor(temp);
+  document.getElementById('temp-now').innerHTML = temp.toFixed(1)+'<span>°C</span>';
+  document.getElementById('temp-feel').textContent = feelsLike!=null ? `Sensação térmica: ${feelsLike.toFixed(1)}°C` : '';
+  const chip = document.getElementById('temp-chip');
+  chip.textContent = st.label;
+  chip.className = 'chip '+st.cls;
+  document.getElementById('temp-updated').textContent = 'Última leitura: '+timeLabel;
+
+  const pct = Math.max(0, Math.min(1, (temp-GAUGE_MIN)/(GAUGE_MAX-GAUGE_MIN)));
+  const fill = document.getElementById('gauge-fill');
+  fill.style.height = (pct*100)+'%';
+  fill.style.background = colorFor(st.cls);
+}
+
+function renderHourly(times, temps, nowIso){
+  const strip = document.getElementById('hourly-strip');
+  strip.innerHTML = '';
+  const nowHour = nowIso.slice(0,13);
+  times.forEach((t,i)=>{
+    if(!t.startsWith(nowIso.slice(0,10))) return; // só hoje
+    const temp = temps[i];
+    const st = statusFor(temp);
+    const isNow = t.slice(0,13) === nowHour;
+    const card = document.createElement('div');
+    card.className = 'hour-card'+(isNow?' now':'');
+    const hh = t.slice(11,16);
+    const dotColor = st.cls==='extremo' ? '#C1440E' : st.cls==='alerta' ? '#E8A33D' : '#4C7A8C';
+    card.innerHTML = `<div class="h-time">${hh}</div><div class="h-temp">${Math.round(temp)}°</div><div class="h-dot" style="background:${dotColor}"></div>`;
+    strip.appendChild(card);
+  });
+}
+
+async function fetchWeather(isFirst){
+  try{
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature&hourly=temperature_2m&timezone=${encodeURIComponent(TZ)}&forecast_days=2`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Falha na resposta da API');
+    const data = await res.json();
+
+    const temp = data.current.temperature_2m;
+    const feels = data.current.apparent_temperature;
+    const nowIso = data.current.time;
+    const timeLabel = fmtTime(new Date());
+
+    document.getElementById('calor-error').innerHTML = '';
+    renderCurrent(temp, feels, timeLabel);
+    renderHourly(data.hourly.time, data.hourly.temperature_2m, nowIso);
+
+    if(lastTemp === null){
+      addLog(`Leitura inicial: <b>${temp.toFixed(1)}°C</b>`, 'init');
+    } else {
+      const diff = temp - lastTemp;
+      if(Math.abs(diff) < 0.15){
+        // estável — só regista periodicamente, não a cada poll
+      } else if(diff > 0){
+        addLog(`Temperatura subiu para <b>${temp.toFixed(1)}°C</b> (+${diff.toFixed(1)}°C)`, 'up');
+      } else {
+        addLog(`Temperatura desceu para <b>${temp.toFixed(1)}°C</b> (${diff.toFixed(1)}°C)`, 'down');
+      }
+    }
+    lastTemp = temp;
+    lastTime = nowIso;
+
+  } catch(err){
+    document.getElementById('calor-error').innerHTML =
+      `<div class="error-box">Não foi possível ligar ao Open-Meteo agora (sem rede ou serviço em baixo). A mostrar a última leitura conhecida. Toca em "atualizar" para tentar de novo.</div>`;
+  }
+}
+
+document.getElementById('btn-refresh').addEventListener('click', ()=>fetchWeather(false));
+
+fetchWeather(true);
+pollTimer = setInterval(()=>fetchWeather(false), 10*60*1000); // a cada 10 min
+</script>
+</body>
+</html>
